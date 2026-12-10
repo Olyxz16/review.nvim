@@ -6,6 +6,7 @@ require("review.colors").setup()
 
 -- Public API
 function M.start(base) require("review.session").start(base) end
+function M.start_diff() require("review.session").start_diff() end
 function M.stop() require("review.session").stop() end
 function M.files() require("review.session").files() end
 function M.mark(l1, l2) require("review.progress").toggle(l1, l2) end

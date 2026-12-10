@@ -83,7 +83,8 @@ end
 
 --- 'quickfixtextfunc' of the changed-files list: the default quickfix line
 --- ("<filename>|<lnum> col <col>|<text>") with the reviewed marker moved in
---- front of the file name.
+--- front of the file name. Entries that restore a cursor position (the file
+--- was opened before) show no line: it is not a jump target.
 function M.qf_text(info)
     local items = vim.fn.getqflist({ id = info.id, items = 1 }).items
     local lines = {}
@@ -91,9 +92,8 @@ function M.qf_text(info)
         local it = items[i]
         local name = it.bufnr > 0 and vim.fn.bufname(it.bufnr) or ""
         if name ~= "" then name = vim.fn.fnamemodify(name, ":p:.") end
-        local pos = it.lnum > 0 and tostring(it.lnum) or ""
-        if pos ~= "" and it.col > 0 then pos = pos .. " col " .. it.col end
         local u = it.user_data
+        local pos = (it.lnum > 0 and not (type(u) == "table" and u.saved)) and tostring(it.lnum) or ""
         local line = (prefix[type(u) == "table" and u.status] or "[ ] ") .. name .. "|" .. pos
         if type(it.text) == "string" and it.text ~= "" then line = line .. "| " .. it.text end
         lines[#lines + 1] = line

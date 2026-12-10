@@ -5,7 +5,19 @@ local cmd = vim.api.nvim_create_user_command
 
 cmd("Review", function(o) require("review").start(o.args) end, {
     nargs = "?",
-    desc = "Review the current branch against a base ref (merge-base)",
+    complete = function(arglead)
+        local out =
+            require("review.util").git({ "for-each-ref", "--format=%(refname:short)", "refs/heads", "refs/remotes" })
+        local res = {}
+        for l in vim.gsplit(out or "", "\n", { plain = true }) do
+            if l ~= "" and vim.startswith(l, arglead) then table.insert(res, l) end
+        end
+        return res
+    end,
+    desc = "Review the current branch against its base branch (merge-base)",
+})
+cmd("ReviewDiff", function() require("review").start_diff() end, {
+    desc = "Review the uncommitted changes (staged, unstaged, untracked) against HEAD",
 })
 cmd("ReviewEnd", function() require("review").stop() end, { desc = "End the review session" })
 cmd("ReviewFiles", function() require("review").files() end, { desc = "Changed files -> quickfix" })

@@ -61,7 +61,7 @@ end
 local function winbar()
     if not (V and vim.api.nvim_win_is_valid(V.base_win)) then return end
     local session = require("review.session")
-    local label = (session.base_ref() and session.base) and session.base_ref() or "HEAD"
+    local label = session.label()
     local parts = {}
     for _, name in ipairs(config.get().view.modes) do
         if available(name) then

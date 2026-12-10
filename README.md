@@ -2,9 +2,15 @@
 
 Review a branch from inside Neovim, with your LSP, pickers and colorscheme:
 
-- **Review base**: `:Review develop` diffs everything against the merge-base of
-  `HEAD` and `develop` (gitsigns signs and hunk actions follow it, if installed).
-- **Changed files** in the quickfix list, sorted by path, tests next to their source.
+- **Review base**: `:Review` diffs everything against the merge-base of `HEAD`
+  and its base branch, detected as the branch `HEAD` is most directly based on —
+  the parent branch of a stacked PR, the fork point branch otherwise — or passed
+  explicitly (`:Review develop`). `:ReviewDiff` reviews the uncommitted changes
+  (staged, unstaged and untracked) against `HEAD` instead. gitsigns signs and
+  hunk actions follow the base, if installed.
+- **Changed files** in the quickfix list, sorted by path, tests next to their
+  source. Selecting a file you already visited returns to where you left off; a
+  file never opened jumps to its first hunk.
 - **Review progress**: mark files as reviewed (`[x]`); persisted per branch, and a
   file edited after being marked shows as `[~]` (changed since reviewed).
 - **Diff view** in two layouts, each with two modes:
@@ -30,7 +36,7 @@ Review a branch from inside Neovim, with your LSP, pickers and colorscheme:
 {
     "Olyxz16/review.nvim",
     opts = {
-        default_base = "develop",
+        default_base = "develop",    -- fallback when no base branch is detected
         -- notes_dir = nil,              -- default: <git-common-dir>/review
         -- open_qf = "botright copen",   -- or "Trouble qflist open", or a function
         -- view = { default_mode = "git", modes = { "git", "difft" } },
@@ -43,10 +49,11 @@ Review a branch from inside Neovim, with your LSP, pickers and colorscheme:
 
 | Command | Key | |
 |---|---|---|
-| `:Review [base]` | | start: merge-base, gitsigns base, changed files |
+| `:Review [base]` | | start: merge-base, gitsigns base, changed files; `base` defaults to the branch `HEAD` is based on |
+| `:ReviewDiff` | | review the uncommitted changes (staged, unstaged, untracked) against `HEAD` |
 | `:ReviewEnd` | | gitsigns back to the index (comments are kept) |
 | `:ReviewFiles` | `<leader>rf` | changed files → quickfix |
-| `:[range]ReviewMark` | `<leader>rv` | toggle reviewed: quickfix entries under cursor / visual range, or the current file |
+| `:[range]ReviewMark` | `<leader>ra` | toggle reviewed: quickfix entries under cursor / visual range, or the current file |
 | `:ReviewView [git\|difft\|next\|close]` | `<leader>rs` | toggle side-by-side (switches from inline) |
 | `:ReviewView inline [mode]` | `<leader>ri` | toggle inline (switches from side-by-side) |
 | | `<leader>rd` | difft mode in the open layout (toggle) |

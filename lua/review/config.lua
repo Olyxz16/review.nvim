@@ -1,7 +1,8 @@
 local M = {}
 
 M.defaults = {
-    -- Ref to review against when :Review gets no argument and none is remembered.
+    -- Ref to review against when :Review gets no argument and no base branch
+    -- (the one HEAD is based on) can be detected.
     default_base = "develop",
     -- Where notes files go. nil = <git-common-dir>/review/<branch>.md
     notes_dir = nil,
