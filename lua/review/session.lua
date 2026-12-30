@@ -96,8 +96,9 @@ end
 
 --- Changed files vs the merge-base (or the uncommitted changes vs HEAD in a
 --- working review) into the quickfix list, sorted by path with tests right
---- after their source file. Selecting a file that was opened before returns to
---- where its cursor was; a file never opened jumps to its first hunk.
+--- after their source file and reviewed files at the bottom. Selecting a file
+--- that was opened before returns to where its cursor was; a file never opened
+--- jumps to its first hunk.
 function M.files()
     local c = util.ctx()
     if not c or not M.base then
@@ -169,6 +170,12 @@ function M.files()
         or ("Review: %s vs %s (%%d/%d reviewed)"):format(esc(c.branch), esc(M.base_ref()), #items)
     local progress = require("review.progress")
     local done = progress.decorate(items)
+    local todo, reviewed = {}, {}
+    for _, it in ipairs(items) do
+        table.insert(it.user_data.status == "done" and reviewed or todo, it)
+    end
+    vim.list_extend(todo, reviewed)
+    items = todo
     vim.fn.setqflist({}, " ", {
         title = title:format(done),
         items = items,

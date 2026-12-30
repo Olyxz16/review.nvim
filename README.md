@@ -10,7 +10,9 @@ Review a branch from inside Neovim, with your LSP, pickers and colorscheme:
   hunk actions follow the base, if installed.
 - **Changed files** in the quickfix list, sorted by path, tests next to their
   source. Selecting a file you already visited returns to where you left off; a
-  file never opened jumps to its first hunk.
+  file never opened jumps to its first hunk. A file marked reviewed moves to the
+  bottom once the cursor leaves its line; an unmarked file moves back among the
+  unreviewed files.
 - **Review progress**: mark files as reviewed (`[x]`); persisted per branch, and a
   file edited after being marked shows as `[~]` (changed since reviewed).
 - **Diff view** in two layouts, each with two modes:
