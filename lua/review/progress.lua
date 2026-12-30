@@ -224,8 +224,9 @@ end
 -- ones back into sorted position among the unreviewed files. When a removal
 -- would move the cursor on screen and the view cannot scroll to compensate, a
 -- placeholder at the top keeps the cursor from jumping.
-local function reorder_pinned(l, paths, view)
-    local items, idx, lnum = l.items, l.idx, view.lnum
+local function reorder_pinned(l, paths, view, win)
+    local items, idx = l.items, l.idx
+    local lnum = view and view.lnum
     local moves, moved_at = {}, {}
     for path in pairs(paths) do
         for i, it in ipairs(items) do
@@ -279,6 +280,7 @@ local function reorder_pinned(l, paths, view)
     local pad, new, mapping, new_lnum, new_topline = 0, nil, nil, nil, nil
     while true do
         new, mapping = build(pad)
+        if not view then break end
         new_lnum = mapping[lnum] or lnum
         new_topline = view.topline + (new_lnum - lnum)
         if new_topline >= 1 then break end
@@ -299,11 +301,13 @@ local function reorder_pinned(l, paths, view)
     if idx and idx > 0 then new_idx = mapping[idx] or idx end
 
     local views = save_views(l.id)
-    for _, w in ipairs(views) do
-        if w.win == vim.api.nvim_get_current_win() then
-            w.view.lnum = new_lnum
-            w.view.topline = math.max(1, new_topline)
-            w.view.col = 0
+    if view then
+        for _, w in ipairs(views) do
+            if w.win == win then
+                w.view.lnum = new_lnum
+                w.view.topline = math.max(1, new_topline)
+                w.view.col = 0
+            end
         end
     end
     busy = true
@@ -331,7 +335,9 @@ local function on_cursor_moved()
                 leave[path] = true
             end
         end
-        if next(leave) then reorder_pinned(l, leave, vim.fn.winsaveview()) end
+        if next(leave) then
+            reorder_pinned(l, leave, vim.fn.winsaveview(), vim.api.nvim_get_current_win())
+        end
     end
     cleanup_placeholders(l.id)
 end
@@ -390,6 +396,18 @@ function M.refresh_qf()
     end
 end
 
+--- Reorder reviewed/unreviewed files in every review files list (used when
+--- marking from a file buffer rather than the quickfix window).
+function M.reorder_files(paths)
+    local last = vim.fn.getqflist({ nr = "$" }).nr
+    for nr = 1, last do
+        local l = vim.fn.getqflist({ nr = nr, id = 0, context = 0, items = 0, idx = 0, title = 1 })
+        if M.is_files_list(l.context) and #l.items > 0 then
+            reorder_pinned(l, paths)
+        end
+    end
+end
+
 --- Files targeted by :ReviewMark: quickfix entries in l1..l2 when in the
 --- changed-files quickfix window, else the current buffer's file.
 local function targets(l1, l2)
@@ -443,6 +461,9 @@ function M.toggle(l1, l2)
     save(c)
     M.refresh_qf()
     if not in_qf then
+        local paths = {}
+        for _, r in ipairs(rels) do paths[r] = true end
+        M.reorder_files(paths)
         util.notify((all_done and "unmarked: " or "reviewed: ") .. table.concat(rels, ", "))
     end
 end
